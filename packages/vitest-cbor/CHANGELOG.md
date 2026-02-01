@@ -1,5 +1,13 @@
 # vitest-cbor
 
+## 1.0.2
+
+### Patch Changes
+
+- 24b8fed: Simplified matchers
+- Updated dependencies [24b8fed]
+  - cbor-test-matchers@1.0.2
+
 ## 1.0.1
 
 ### Patch Changes

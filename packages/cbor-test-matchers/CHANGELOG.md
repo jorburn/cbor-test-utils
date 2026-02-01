@@ -1,5 +1,11 @@
 # cbor-test-matchers
 
+## 1.0.2
+
+### Patch Changes
+
+- 24b8fed: Simplified matchers
+
 ## 1.0.1
 
 ### Patch Changes
