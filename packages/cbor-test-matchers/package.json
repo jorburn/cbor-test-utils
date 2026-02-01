@@ -1,0 +1,37 @@
+{
+  "name": "cbor-test-matchers",
+  "type": "module",
+  "sideEffects": false,
+  "version": "1.0.0",
+  "description": "Custom test matchers for CBOR data structures",
+  "main": "./dist/index.cjs",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cbor2": "^2.2.1"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.2",
+    "publint": "^0.3.17",
+    "tsdown": "^0.20.1",
+    "typescript": "^5.9.3"
+  },
+  "volta": {
+    "extends": "../../package.json"
+  },
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "require": "./dist/index.cjs",
+      "import": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "vitest-cbor",
+  "type": "module",
+  "sideEffects": false,
+  "version": "1.0.0",
+  "description": "Custom Vitest matchers for testing CBOR data structures",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cbor-test-matchers": "*"
+  },
+  "peerDependencies": {
+    "vitest": "^3.0.0 || ^4.0.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.2",
+    "publint": "^0.3.17",
+    "tsdown": "^0.20.1",
+    "typescript": "^5.9.3"
+  },
+  "volta": {
+    "extends": "../../package.json"
+  },
+  "exports": {
+    "./extend-expect": {
+      "require": "./dist/extend-expect.cjs",
+      "import": "./dist/extend-expect.mjs"
+    },
+    "./matchers": {
+      "require": "./dist/matchers.cjs",
+      "import": "./dist/matchers.mjs"
+    },
+    "./package.json": "./package.json"
+  }
+}

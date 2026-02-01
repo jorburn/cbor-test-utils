@@ -1,0 +1,21 @@
+{
+  "name": "cbor-test-utils",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo build",
+    "test": "turbo test"
+  },
+  "devDependencies": {
+    "turbo": "^2.8.1"
+  },
+  "volta": {
+    "node": "22.18.0"
+  },
+  "engines": {
+    "node": "22.18.0"
+  },
+  "packageManager": "npm@10.9.3"
+}
