@@ -2,7 +2,7 @@
   "name": "cbor-test-matchers",
   "type": "module",
   "sideEffects": false,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Custom test matchers for CBOR data structures",
   "main": "./dist/index.cjs",
   "files": [
@@ -11,11 +11,11 @@
   "scripts": {
     "build": "tsdown"
   },
-  "author": "",
+  "author": "Jordan Burnett",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/jorburn/cbor-test-utils",
+    "url": "git+https://github.com/jordan-burnett/cbor-test-utils.git",
     "directory": "packages/cbor-test-matchers"
   },
   "dependencies": {

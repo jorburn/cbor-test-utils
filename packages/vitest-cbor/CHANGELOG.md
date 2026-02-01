@@ -1,5 +1,13 @@
 # vitest-cbor
 
+## 1.0.1
+
+### Patch Changes
+
+- 8f3932e: Updated repository link in package.json
+- Updated dependencies [8f3932e]
+  - cbor-test-matchers@1.0.1
+
 ## 1.0.0
 
 ### Major Changes
