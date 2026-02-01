@@ -13,6 +13,11 @@
   },
   "author": "",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jorburn/cbor-test-utils",
+    "directory": "packages/cbor-test-matchers"
+  },
   "dependencies": {
     "cbor2": "^2.2.1"
   },
