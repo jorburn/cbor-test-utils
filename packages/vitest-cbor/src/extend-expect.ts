@@ -1,10 +1,12 @@
 import { expect } from "vitest";
-import * as matchers from "cbor-test-matchers";
-import { type CborMatchers } from "cbor-test-matchers";
+import * as matchers from "./matchers";
 
 expect.extend(matchers);
 
+interface CborMatchers<R = unknown> {
+  toBeCbor: (expected?: unknown) => R;
+}
+
 declare module "vitest" {
-  export interface Assertion extends CborMatchers {}
-  export interface AsymmetricMatchersContaining extends CborMatchers {}
+  interface Matchers<T = any> extends CborMatchers<T> {}
 }

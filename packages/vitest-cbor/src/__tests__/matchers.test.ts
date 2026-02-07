@@ -1,4 +1,16 @@
 import { encode } from "cbor2";
+
+function encodeSequence(...values: unknown[]): Uint8Array {
+  const encoded = values.map((v) => encode(v));
+  const totalLength = encoded.reduce((sum, arr) => sum + arr.length, 0);
+  const result = new Uint8Array(totalLength);
+  let offset = 0;
+  for (const arr of encoded) {
+    result.set(arr, offset);
+    offset += arr.length;
+  }
+  return result;
+}
 import { describe, expect, it } from "vitest";
 
 import * as matchers from "../matchers";
@@ -35,143 +47,128 @@ describe("toBeCbor", () => {
       expect(arr).toEqual([expect.toBeCbor(), expect.toBeCbor()]);
     });
   });
-});
 
-describe("toCborDecodeTo", () => {
-  it("matches decoded integer", () => {
-    const encoded = encode(42);
-    expect(encoded).toCborDecodeTo(42);
-  });
+  describe("with expected value", () => {
+    it("matches encoded integer", () => {
+      const encoded = encode(42);
+      expect(encoded).toBeCbor(42);
+    });
 
-  it("matches decoded string", () => {
-    const encoded = encode("hello");
-    expect(encoded).toCborDecodeTo("hello");
-  });
-
-  it("matches decoded object", () => {
-    const obj = { name: "test", value: 123 };
-    const encoded = encode(obj);
-    expect(encoded).toCborDecodeTo(obj);
-  });
-
-  it("matches decoded array", () => {
-    const arr = [1, 2, 3];
-    const encoded = encode(arr);
-    expect(encoded).toCborDecodeTo(arr);
-  });
-
-  it("fails on mismatch", () => {
-    const encoded = encode(42);
-    expect(() => expect(encoded).toCborDecodeTo(43)).toThrow();
-  });
-
-  it("fails on invalid CBOR", () => {
-    const invalid = new Uint8Array([0x1f]);
-    expect(() => expect(invalid).toCborDecodeTo(42)).toThrow();
-  });
-
-  describe("with asymmetric matchers", () => {
-    it("works with expect.any()", () => {
+    it("matches encoded string", () => {
       const encoded = encode("hello");
-      expect(encoded).toCborDecodeTo(expect.any(String));
+      expect(encoded).toBeCbor("hello");
     });
 
-    it("works with expect.objectContaining()", () => {
-      const obj = { name: "test", value: 123, extra: true };
+    it("matches encoded object", () => {
+      const obj = { a: 1, b: 2 };
       const encoded = encode(obj);
-      expect(encoded).toCborDecodeTo(expect.objectContaining({ name: "test" }));
+      expect(encoded).toBeCbor(obj);
     });
 
-    it("works with expect.arrayContaining()", () => {
-      const arr = [1, 2, 3, 4, 5];
+    it("matches encoded array", () => {
+      const arr = [true, false, null];
       const encoded = encode(arr);
-      expect(encoded).toCborDecodeTo(expect.arrayContaining([2, 4]));
+      expect(encoded).toBeCbor(arr);
     });
 
-    it("works with expect.stringContaining()", () => {
-      const encoded = encode("hello world");
-      expect(encoded).toCborDecodeTo(expect.stringContaining("world"));
+    it("fails on mismatch", () => {
+      const encoded = encode(42);
+      expect(() => expect(encoded).toBeCbor(43)).toThrow();
     });
 
-    it("works with expect.stringMatching()", () => {
-      const encoded = encode("test123");
-      expect(encoded).toCborDecodeTo(expect.stringMatching(/test\d+/));
-    });
-  });
-
-  describe("as asymmetric matcher", () => {
-    it("works inside toEqual", () => {
-      const obj = { name: "test", value: encode(123) };
-      expect(obj).toEqual({
-        name: "test",
-        value: expect.toCborDecodeTo(123),
+    describe("as asymmetric matcher", () => {
+      it("works inside toEqual", () => {
+        const obj = { name: "test", data: encode(123) };
+        expect(obj).toEqual({
+          name: "test",
+          data: expect.toBeCbor(123),
+        });
       });
-    });
 
-    it("works with nested objects", () => {
-      const obj = {
-        user: { name: "alice" },
-        data: encode({ score: 100 }),
-      };
-      expect(obj).toEqual({
-        user: { name: "alice" },
-        data: expect.toCborDecodeTo({ score: 100 }),
+      it("works in arrays", () => {
+        const arr = [encode("first"), encode("second")];
+        expect(arr).toEqual([
+          expect.toBeCbor("first"),
+          expect.toBeCbor("second"),
+        ]);
       });
-    });
-
-    it("works in arrays", () => {
-      const arr = [encode("first"), encode("second")];
-      expect(arr).toEqual([
-        expect.toCborDecodeTo("first"),
-        expect.toCborDecodeTo("second"),
-      ]);
     });
   });
 });
 
-describe("toBeCborEncodedOf", () => {
-  it("matches encoded integer", () => {
-    const encoded = encode(42);
-    expect(encoded).toBeCborEncodedOf(42);
+describe("toBeCborSequence", () => {
+  it("valid CBOR sequence passes", () => {
+    const sequence = encodeSequence(1, 2, 3);
+    expect(sequence).toBeCborSequence();
   });
 
-  it("matches encoded string", () => {
-    const encoded = encode("hello");
-    expect(encoded).toBeCborEncodedOf("hello");
+  it("single item sequence passes", () => {
+    const sequence = encodeSequence("hello");
+    expect(sequence).toBeCborSequence();
   });
 
-  it("matches encoded object", () => {
-    const obj = { a: 1, b: 2 };
-    const encoded = encode(obj);
-    expect(encoded).toBeCborEncodedOf(obj);
+  it("invalid CBOR fails", () => {
+    const invalidCbor = new Uint8Array([0x1f]); // incomplete indefinite length
+    expect(() => expect(invalidCbor).toBeCborSequence()).toThrow();
   });
 
-  it("matches encoded array", () => {
-    const arr = [true, false, null];
-    const encoded = encode(arr);
-    expect(encoded).toBeCborEncodedOf(arr);
-  });
-
-  it("fails on mismatch", () => {
-    const encoded = encode(42);
-    expect(() => expect(encoded).toBeCborEncodedOf(43)).toThrow();
+  it("negated matcher works", () => {
+    const invalidCbor = new Uint8Array([0x1f]);
+    expect(invalidCbor).not.toBeCborSequence();
   });
 
   describe("as asymmetric matcher", () => {
     it("works inside toEqual", () => {
-      const obj = { name: "test", data: encode(123) };
+      const obj = { name: "test", data: encodeSequence(1, 2, 3) };
       expect(obj).toEqual({
         name: "test",
-        data: expect.toBeCborEncodedOf(123),
+        data: expect.toBeCborSequence(),
       });
     });
 
     it("works in arrays", () => {
-      const arr = [encode("first"), encode("second")];
-      expect(arr).toEqual([
-        expect.toBeCborEncodedOf("first"),
-        expect.toBeCborEncodedOf("second"),
-      ]);
+      const arr = [encodeSequence("a", "b"), encodeSequence(1, 2)];
+      expect(arr).toEqual([expect.toBeCborSequence(), expect.toBeCborSequence()]);
+    });
+  });
+
+  describe("with expected value", () => {
+    it("matches sequence of integers", () => {
+      const sequence = encodeSequence(1, 2, 3);
+      expect(sequence).toBeCborSequence([1, 2, 3]);
+    });
+
+    it("matches sequence of strings", () => {
+      const sequence = encodeSequence("hello", "world");
+      expect(sequence).toBeCborSequence(["hello", "world"]);
+    });
+
+    it("matches sequence of mixed types", () => {
+      const sequence = encodeSequence(42, "test", { a: 1 }, [true, false]);
+      expect(sequence).toBeCborSequence([42, "test", { a: 1 }, [true, false]]);
+    });
+
+    it("fails on mismatch", () => {
+      const sequence = encodeSequence(1, 2, 3);
+      expect(() => expect(sequence).toBeCborSequence([1, 2, 4])).toThrow();
+    });
+
+    describe("as asymmetric matcher", () => {
+      it("works inside toEqual", () => {
+        const obj = { name: "test", data: encodeSequence(1, 2, 3) };
+        expect(obj).toEqual({
+          name: "test",
+          data: expect.toBeCborSequence([1, 2, 3]),
+        });
+      });
+
+      it("works in arrays", () => {
+        const arr = [encodeSequence("a", "b"), encodeSequence(1, 2)];
+        expect(arr).toEqual([
+          expect.toBeCborSequence(["a", "b"]),
+          expect.toBeCborSequence([1, 2]),
+        ]);
+      });
     });
   });
 });

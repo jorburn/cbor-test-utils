@@ -10,6 +10,9 @@ dist
 # Debug
 npm-debug.log*
 
+# Environment
+.env
+
 # Misc
 .DS_Store
 *.pem

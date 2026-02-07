@@ -6,9 +6,12 @@
   ],
   "scripts": {
     "build": "turbo build",
-    "test": "turbo test"
+    "test": "turbo test",
+    "publish": "dotenv -- changeset publish"
   },
   "devDependencies": {
+    "@changesets/cli": "^2.29.8",
+    "dotenv-cli": "^11.0.0",
     "turbo": "^2.8.1"
   },
   "volta": {
@@ -17,5 +20,6 @@
   "engines": {
     "node": "22.18.0"
   },
-  "packageManager": "npm@10.9.3"
+  "packageManager": "npm@10.9.3",
+  "version": ""
 }

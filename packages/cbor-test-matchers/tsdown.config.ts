@@ -6,5 +6,5 @@ export default defineConfig({
   dts: true,
   publint: true,
   attw: { profile: "node16" },
-  exports: { legacy: true },
+  exports: true,
 });
