@@ -1,5 +1,11 @@
 # cbor-test-matchers
 
+## 1.1.0
+
+### Minor Changes
+
+- 1bd83d2: Remove sequence matcher
+
 ## 1.0.2
 
 ### Patch Changes
